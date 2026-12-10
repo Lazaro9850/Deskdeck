@@ -247,7 +247,7 @@ public class MainActivity extends Activity {
     // ---------- tela ----------
 
     @SuppressWarnings("deprecation")
-    private void setImmersive(boolean on) {
+    private void setTelaCheia(boolean on) {
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = w.getInsetsController();
@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String list() { return listMedia(); }
 
         @JavascriptInterface public void immersive(boolean on) {
-            runOnUiThread(() -> setImmersive(on));
+            runOnUiThread(() -> setTelaCheia(on));
         }
 
         @JavascriptInterface public void keepOn(boolean on) {
