@@ -261,7 +261,7 @@ function setFilter(f){
       :media;
   gg.innerHTML='';shown=0;$('gScroll').scrollTop=0;
   $('gMsg').innerHTML=list.length?'':`<div class="gmsg">${f=='__sel'?'Nada selecionado ainda.':'Nenhuma foto ou vídeo aqui.'}</div>`;
-  $('gAll').hidden=!f||f=='__sel'||!list.length;
+  $('gAll').hidden=f=='__sel'||!list.length;
   refreshSel();more();
 }
 function tile(m){const n=selIdx.get(m.k);return `<button class="gi${n?' sel':''}" data-k="${m.k}"><img src="${thumb(m)}" alt="" loading="lazy" decoding="async">${isVid(m)?`<span class="dur">▶ ${fmt(m.dur)}</span>`:''}<span class="ck">${n||''}</span></button>`}
