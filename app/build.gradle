@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.lazaro.slideshow'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.lazaro.slideshow'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // Chave fixa: assim cada nova versão instala por cima da anterior sem perder a seleção
+    signingConfigs {
+        fixa {
+            storeFile file('slideshow.keystore')
+            storePassword 'slideshow'
+            keyAlias 'slideshow'
+            keyPassword 'slideshow'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixa
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

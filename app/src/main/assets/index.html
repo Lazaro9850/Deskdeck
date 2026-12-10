@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu Slideshow</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121214);--card:light-dark(#fff,#1d1d21);--ink:light-dark(#18181b,#f2f0ea);--mut:light-dark(#6b6b72,#9a9aa3);--line:light-dark(#e2ddd2,#2c2c32);--acc:#ffb400;--accInk:#1a1400}
+@supports not (color:light-dark(#000,#fff)){
+  :root{--bg:#f4f1ea;--card:#fff;--ink:#18181b;--mut:#6b6b72;--line:#e2ddd2}
+  @media (prefers-color-scheme:dark){:root{--bg:#121214;--card:#1d1d21;--ink:#f2f0ea;--mut:#9a9aa3;--line:#2c2c32}}
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip;padding-bottom:110px}
+header{padding:24px max(5vw,16px) 8px}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.band{padding:12px max(5vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lbl{font-weight:600;flex:1 1 140px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.step button{width:48px;height:48px;border:0;background:transparent;color:var(--ink);font-size:24px}
+.step input{width:64px;height:48px;border:0;background:transparent;color:var(--ink);text-align:center;font:700 20px system-ui,sans-serif;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px system-ui,sans-serif;white-space:nowrap;flex:none}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.tog input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s;margin:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog input:checked{background:var(--acc)}.tog input:checked::after{transform:translateX(22px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.add{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;border:2px dashed var(--mut);color:var(--ink);font:700 17px system-ui,sans-serif;background:transparent;width:100%}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin:14px 2px 8px}
+.meta button{border:0;background:none;color:var(--mut);font:600 14px system-ui,sans-serif;text-decoration:underline;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,45%),1fr));gap:10px}
+.it{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 2px 8px #0003}
+.it img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.n{position:absolute;top:6px;left:6px;background:#000a;color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px}
+.badge{position:absolute;bottom:44px;left:6px;background:var(--acc);color:var(--accInk);font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px}
+.ctl{position:absolute;inset:auto 0 0 0;display:flex;background:linear-gradient(#0000,#000c)}
+.ctl button{flex:1;height:40px;border:0;background:none;color:#fff;font-size:18px}
+.empty{text-align:center;color:var(--mut);padding:40px 16px;border:1px solid var(--line);border-radius:18px}
+.empty svg{width:120px;height:90px;display:block;margin:0 auto 12px}
+.playbar{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px) 14px;background:linear-gradient(#0000,var(--bg) 35%)}
+.play{width:100%;height:60px;border:0;border-radius:18px;background:var(--acc);color:var(--accInk);font:800 19px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 20px #ffb40055}
+.play:disabled{opacity:.4;box-shadow:none}
+
+/* galeria */
+#gal{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column}
+#gal[hidden]{display:none}
+.gh{display:flex;align-items:center;gap:8px;padding:10px 10px 6px}
+.gh .back{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:24px;flex:none}
+.gh .tt{flex:1;line-height:1.2}
+.gh .tt b{display:block;font-size:19px}
+.gh .tt span{color:var(--mut);font-size:14px}
+.gh .all{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px system-ui,sans-serif;flex:none}
+.albums{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none}
+.albums::-webkit-scrollbar{display:none}
+.gnote{margin:0 12px 10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;display:flex;align-items:center;gap:10px}
+.gnote[hidden]{display:none}
+.gnote span{flex:1}
+.gnote button{height:36px;padding:0 12px;border-radius:18px;border:0;background:var(--acc);color:var(--accInk);font:700 14px system-ui,sans-serif;flex:none}
+.gscroll{flex:1;overflow-y:auto;padding:0 2px 100px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:2px}
+.gi{position:relative;aspect-ratio:1;border:0;padding:0;background:#8883;overflow:hidden;display:block;width:100%}
+.gi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s;pointer-events:none}
+.gi .ck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0004;color:var(--accInk);font:800 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px #0006}
+.gi .dur{position:absolute;bottom:4px;left:6px;color:#fff;font:700 12px system-ui,sans-serif;text-shadow:0 1px 3px #000}
+.gi.sel img{transform:scale(.86);border-radius:8px}
+.gi.sel{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.gi.sel .ck{background:var(--acc);border-color:var(--acc)}
+.gmsg{text-align:center;color:var(--mut);padding:48px 24px;display:grid;gap:14px;justify-items:center}
+.gmsg button{height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--acc);color:var(--accInk);font:700 16px system-ui,sans-serif}
+.gmsg button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.gfoot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 14px;background:linear-gradient(#0000,var(--bg) 35%)}
+
+/* modo de exibição */
+#show{position:fixed;inset:0;background:#000;z-index:10;display:none;touch-action:manipulation}
+#show.open{display:block}
+#show img,#show video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s}
+#show .vis{opacity:1}
+#hud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transition:opacity .25s;pointer-events:none;background:linear-gradient(#0009,#0000 25%,#0000 70%,#000b)}
+#show.hud #hud{opacity:1;pointer-events:auto}
+.top,.bot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;color:#fff}
+.bot{justify-content:center;gap:18px;padding:14px 16px 22px}
+.hb{width:56px;height:56px;border-radius:50%;border:0;background:#fff2;color:#fff;font-size:22px}
+.hb.big{width:72px;height:72px;background:var(--acc);color:var(--accInk);font-size:28px}
+#cnt{font-weight:700}
+#sound{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);display:none;height:48px;padding:0 18px;border:0;border-radius:24px;background:#fff;color:#000;font:700 16px system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){#show img,#show video,.gi img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meu Slideshow</h1>
+  <p class="sub">Usa as fotos direto da galeria do celular. Nada é enviado.</p>
+</header>
+
+<section class="band">
+  <div class="panel">
+    <div class="row">
+      <span class="lbl">Tempo de cada foto</span>
+      <div class="step">
+        <button id="minus" aria-label="Menos tempo">−</button>
+        <input id="secs" type="number" inputmode="numeric" min="1" max="600" value="5" aria-label="Segundos por foto">
+        <button id="plus" aria-label="Mais tempo">+</button>
+      </div>
+    </div>
+    <div class="chips" id="presets"></div>
+    <p class="sub" style="margin:-4px 0 0">Vídeos sempre tocam até o fim.</p>
+    <label class="tog">Repetir quando acabar <input type="checkbox" id="loop" checked></label>
+    <label class="tog">Ordem aleatória <input type="checkbox" id="shuf"></label>
+    <label class="tog">Tela cheia (esconde as barras) <input type="checkbox" id="fs" checked></label>
+  </div>
+</section>
+
+<section class="band">
+  <button class="add" id="open">＋ Escolher fotos e vídeos</button>
+  <p class="sub" style="margin:6px 2px 0;font-size:13px">As que já estão no slideshow aparecem marcadas na galeria.</p>
+  <div class="meta"><span id="count"></span><button id="clear" hidden>Remover tudo</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">
+    <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="14" width="70" height="56" rx="8" fill="#ffb40033" transform="rotate(-8 57 42)"/><rect x="30" y="18" width="70" height="56" rx="8" fill="var(--card)" stroke="#ffb400" stroke-width="3"/><circle cx="50" cy="36" r="7" fill="#ffb400"/><path d="M34 68l20-20 14 12 10-8 18 16z" fill="#ffb400"/></svg>
+    Toque em <b>Escolher fotos e vídeos</b> para abrir a galeria.
+  </div>
+</section>
+
+<div class="playbar"><button class="play" id="go" disabled>▶ Iniciar slideshow</button></div>
+
+<div id="gal" hidden>
+  <div class="gh">
+    <button class="back" id="gBack" aria-label="Voltar">←</button>
+    <div class="tt"><b>Galeria</b><span id="gCount"></span></div>
+    <button class="all" id="gAll" hidden>Marcar todas</button>
+  </div>
+  <div class="albums" id="albums"></div>
+  <div class="gnote" id="gNote" hidden><span>Você liberou só algumas fotos para o app.</span><button id="gMore">Liberar mais</button></div>
+  <div class="gscroll" id="gScroll">
+    <div class="ggrid" id="ggrid"></div>
+    <div id="gMsg"></div>
+    <div id="gEnd" style="height:1px"></div>
+  </div>
+  <div class="gfoot"><button class="play" id="gDone">Concluir</button></div>
+</div>
+
+<div id="show">
+  <img id="sImg" alt="">
+  <video id="sVid" playsinline preload="auto"></video>
+  <button id="sound">🔊 Ativar som</button>
+  <div id="hud">
+    <div class="top"><span id="cnt"></span><button class="hb" id="exit" aria-label="Sair">✕</button></div>
+    <div class="bot">
+      <button class="hb" id="prev" aria-label="Anterior">⏮</button>
+      <button class="hb big" id="pause" aria-label="Pausar">⏸</button>
+      <button class="hb" id="next" aria-label="Próxima">⏭</button>
+      <button class="hb" id="fsb" aria-label="Tela cheia">⛶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const A=window.Android||null;
+const $=id=>document.getElementById(id);
+
+// ---- seleção (guardada só como ids da galeria do celular) ----
+const mk=k=>{const[t,id]=k.split(':');return{k,t,id}};
+let items=[];
+try{items=JSON.parse(localStorage.getItem('ss-sel')||'[]').map(mk)}catch(e){}
+const save=()=>{try{localStorage.setItem('ss-sel',JSON.stringify(items.map(i=>i.k)))}catch(e){}};
+const isVid=i=>i.t=='v';
+const thumb=i=>`https://thumb.local/${i.t}/${i.id}`;
+const full=i=>i.t=='v'?`content://media/external/video/media/${i.id}`:`https://full.local/i/${i.id}`;
+
+// ---- galeria do aparelho ----
+let media=[],byKey=new Map(),perm='none';
+function loadMedia(){
+  perm=A?A.perm():'none';
+  if(perm=='none'){media=[];byKey=new Map();return}
+  try{media=JSON.parse(A.list()).map(a=>({k:a[0]+':'+a[1],t:a[0],id:String(a[1]),d:a[2],b:a[3],dur:a[4]}))}catch(e){media=[]}
+  media.sort((x,y)=>y.d-x.d);
+  byKey=new Map(media.map(m=>[m.k,m]));
+  // tira da seleção o que foi apagado do celular
+  if(perm=='all'){const n=items.length;items=items.filter(i=>byKey.has(i.k));if(items.length!=n)save()}
+}
+
+// ---- configurações ----
+const secs=$('secs'),loop=$('loop'),shuf=$('shuf'),fs=$('fs');
+const presets=[3,5,10,15,30];
+try{const c=JSON.parse(localStorage.getItem('ss-cfg')||'{}');if(c.s)secs.value=c.s;if(c.l!=null)loop.checked=c.l;if(c.r!=null)shuf.checked=c.r;if(c.f!=null)fs.checked=c.f}catch(e){}
+const getSecs=()=>Math.min(600,Math.max(1,parseInt(secs.value)||5));
+function saveCfg(){secs.value=getSecs();try{localStorage.setItem('ss-cfg',JSON.stringify({s:getSecs(),l:loop.checked,r:shuf.checked,f:fs.checked}))}catch(e){}drawChips()}
+function drawChips(){$('presets').innerHTML=presets.map(p=>`<button class="chip${p==getSecs()?' on':''}" data-p="${p}">${p}s</button>`).join('')}
+$('presets').onclick=e=>{const p=e.target.dataset.p;if(p){secs.value=p;saveCfg()}};
+$('minus').onclick=()=>{secs.value=getSecs()-1;saveCfg()};
+$('plus').onclick=()=>{secs.value=getSecs()+1;saveCfg()};
+secs.onchange=saveCfg;[loop,shuf,fs].forEach(x=>x.onchange=saveCfg);
+drawChips();
+
+// ---- lista da tela principal ----
+const plural=(n,s)=>`${n} ${s}${n==1?'':'s'}`;
+function render(){
+  $('grid').innerHTML=items.map((it,k)=>`<div class="it">
+    <img src="${thumb(it)}" alt="" loading="lazy">${isVid(it)?'<span class="badge">▶ vídeo</span>':''}
+    <span class="n">${k+1}</span>
+    <div class="ctl"><button data-a="l" data-k="${k}" aria-label="Mover para trás">◀</button><button data-a="x" data-k="${k}" aria-label="Remover">✕</button><button data-a="r" data-k="${k}" aria-label="Mover para frente">▶</button></div>
+  </div>`).join('');
+  const nv=items.filter(isVid).length;
+  $('count').textContent=items.length?`${plural(items.length-nv,'foto')} · ${plural(nv,'vídeo')}`:'';
+  $('empty').hidden=!!items.length;$('clear').hidden=!items.length;$('go').disabled=!items.length;
+}
+$('grid').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,a=b.dataset.a;
+  if(a=='x')items.splice(k,1);
+  if(a=='l'&&k>0)[items[k-1],items[k]]=[items[k],items[k-1]];
+  if(a=='r'&&k<items.length-1)[items[k+1],items[k]]=[items[k],items[k+1]];
+  save();render();
+};
+let clearArm=0;
+$('clear').onclick=()=>{
+  if(!clearArm){clearArm=1;$('clear').textContent='Toque de novo para confirmar';setTimeout(()=>{clearArm=0;$('clear').textContent='Remover tudo'},3000);return}
+  items=[];save();clearArm=0;$('clear').textContent='Remover tudo';render();
+};
+
+// ---- tela da galeria ----
+const gal=$('gal'),gg=$('ggrid');
+let filter='',list=[],shown=0,selIdx=new Map();
+const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function openGal(){gal.hidden=false;document.body.style.overflow='hidden';gg.innerHTML='';$('gMsg').innerHTML='<div class="gmsg">Carregando…</div>';setTimeout(fillGal,30)}
+function closeGal(){gal.hidden=true;document.body.style.overflow='';save();render()}
+function fillGal(){
+  loadMedia();
+  $('gNote').hidden=perm!='partial';
+  if(perm=='none'){
+    gg.innerHTML='';$('albums').innerHTML='';$('gAll').hidden=true;
+    $('gMsg').innerHTML=`<div class="gmsg"><div>O app precisa de permissão para ver suas fotos e vídeos.</div><button id="pAsk">Permitir acesso</button><button class="sec" id="pSet">Abrir configurações do app</button></div>`;
+    $('pAsk').onclick=()=>A&&A.askPerm();$('pSet').onclick=()=>A&&A.openSettings();
+    updCount();return;
+  }
+  drawAlbums();setFilter(filter);
+}
+function drawAlbums(){
+  const cnt=new Map();media.forEach(m=>cnt.set(m.b,(cnt.get(m.b)||0)+1));
+  const nv=media.filter(isVid).length;
+  const al=[['','Tudo',media.length],['__sel','✓ Selecionadas',items.length]];
+  if(nv)al.push(['__v','▶ Vídeos',nv]);
+  [...cnt].sort((a,b)=>b[1]-a[1]).forEach(([b,n])=>al.push(['b:'+b,b||'Sem álbum',n]));
+  if(!al.some(a=>a[0]==filter))filter='';
+  $('albums').innerHTML=al.map(([f,name,n])=>`<button class="chip${f==filter?' on':''}" data-f="${esc(f)}">${esc(name)} <span style="opacity:.6">${n}</span></button>`).join('');
+}
+$('albums').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;setFilter(b.dataset.f);drawAlbums()};
+function setFilter(f){
+  filter=f;
+  list=f=='__sel'?items.map(i=>byKey.get(i.k)).filter(Boolean)
+      :f=='__v'?media.filter(isVid)
+      :f.startsWith('b:')?media.filter(m=>m.b==f.slice(2))
+      :media;
+  gg.innerHTML='';shown=0;$('gScroll').scrollTop=0;
+  $('gMsg').innerHTML=list.length?'':`<div class="gmsg">${f=='__sel'?'Nada selecionado ainda.':'Nenhuma foto ou vídeo aqui.'}</div>`;
+  $('gAll').hidden=!f||f=='__sel'||!list.length;
+  refreshSel();more();
+}
+function tile(m){const n=selIdx.get(m.k);return `<button class="gi${n?' sel':''}" data-k="${m.k}"><img src="${thumb(m)}" alt="" loading="lazy" decoding="async">${isVid(m)?`<span class="dur">▶ ${fmt(m.dur)}</span>`:''}<span class="ck">${n||''}</span></button>`}
+function more(){if(shown>=list.length)return;gg.insertAdjacentHTML('beforeend',list.slice(shown,shown+150).map(tile).join(''));shown+=150}
+new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{root:$('gScroll'),rootMargin:'800px'}).observe($('gEnd'));
+gg.onclick=e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  const i=items.findIndex(x=>x.k==k);
+  if(i>=0)items.splice(i,1);else items.push(mk(k));
+  refreshSel();
+};
+function refreshSel(){
+  selIdx=new Map(items.map((x,i)=>[x.k,i+1]));
+  gg.querySelectorAll('[data-k]').forEach(b=>{const n=selIdx.get(b.dataset.k);b.classList.toggle('sel',!!n);b.querySelector('.ck').textContent=n||''});
+  updCount();
+  const allOn=list.length&&list.every(m=>selIdx.has(m.k));
+  $('gAll').textContent=allOn?'Desmarcar todas':'Marcar todas';
+}
+function updCount(){
+  $('gCount').textContent=items.length?`${plural(items.length,'item')} no slideshow`.replace('items','itens'):'Toque para marcar';
+  $('gDone').textContent=items.length?`Concluir · ${items.length}`:'Concluir';
+}
+$('gAll').onclick=()=>{
+  const allOn=list.every(m=>selIdx.has(m.k));
+  if(allOn){const s=new Set(list.map(m=>m.k));items=items.filter(i=>!s.has(i.k))}
+  else list.forEach(m=>{if(!selIdx.has(m.k)){items.push(mk(m.k));selIdx.set(m.k,1)}});
+  refreshSel();
+};
+$('gMore').onclick=()=>A&&A.askPerm();
+$('open').onclick=openGal;
+$('gBack').onclick=$('gDone').onclick=closeGal;
+window.onPerm=()=>{if(!gal.hidden)fillGal()};
+
+// ---- exibição ----
+const show=$('show'),img=$('sImg'),vid=$('sVid');
+let queue=[],pos=0,timer=null,paused=false,remain=0,startT=0,hudT=null,imm=false;
+const setImm=on=>{imm=on;A&&A.immersive(on)};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pre=new Image();
+
+function start(){
+  queue=shuf.checked?shuffle([...items]):[...items];pos=0;paused=false;
+  show.classList.add('open');document.body.style.overflow='hidden';
+  setImm(fs.checked);A&&A.keepOn(true);
+  vid.muted=false;
+  showItem();
+}
+function stop(){
+  clearTimeout(timer);vid.pause();vid.removeAttribute('src');vid.load();img.removeAttribute('src');
+  show.classList.remove('open','hud');document.body.style.overflow='';
+  setImm(false);A&&A.keepOn(false);
+}
+function showItem(){
+  clearTimeout(timer);const it=queue[pos];if(!it)return;
+  $('cnt').textContent=`${pos+1} / ${queue.length}`;$('sound').style.display='none';
+  if(isVid(it)){
+    img.classList.remove('vis');vid.src=full(it);vid.classList.add('vis');
+    vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{});$('sound').style.display='block'});
+    if(paused)vid.pause();
+  }else{
+    vid.pause();vid.classList.remove('vis');img.src=full(it);img.classList.add('vis');
+    remain=getSecs()*1000;if(!paused)runImg();
+  }
+  // já carrega a próxima foto para a troca ficar suave
+  const nx=queue[pos+1]||(loop.checked?queue[0]:null);if(nx&&!isVid(nx))pre.src=full(nx);
+  $('pause').textContent=paused?'▶':'⏸';
+}
+function runImg(){startT=Date.now();timer=setTimeout(next,remain)}
+function next(){
+  if(pos<queue.length-1)pos++;
+  else if(loop.checked){pos=0;if(shuf.checked)queue=shuffle(queue)}
+  else{stop();return}
+  showItem();
+}
+function prev(){pos=pos>0?pos-1:queue.length-1;showItem()}
+function togglePause(){
+  paused=!paused;const it=queue[pos];if(!it)return;
+  if(isVid(it)){paused?vid.pause():vid.play().catch(()=>{})}
+  else if(paused){clearTimeout(timer);remain-=Date.now()-startT}
+  else runImg();
+  $('pause').textContent=paused?'▶':'⏸';
+}
+vid.onended=()=>{if(show.classList.contains('open'))next()};
+vid.onerror=()=>{
+  const src=vid.getAttribute('src')||'';if(!show.classList.contains('open')||!src)return;
+  const it=queue[pos];
+  if(src.startsWith('content:')&&it){vid.src=`https://full.local/vs/${it.id}`;vid.play().catch(()=>{});return} // plano B
+  setTimeout(next,500);
+};
+img.onerror=()=>{if(show.classList.contains('open')&&img.getAttribute('src')){clearTimeout(timer);timer=setTimeout(next,300)}};
+function hud(){show.classList.add('hud');clearTimeout(hudT);hudT=setTimeout(()=>show.classList.remove('hud'),3000)}
+show.onclick=e=>{if(e.target.closest('button'))return hud();show.classList.contains('hud')?show.classList.remove('hud'):hud()};
+$('go').onclick=start;$('exit').onclick=stop;
+$('next').onclick=next;$('prev').onclick=prev;$('pause').onclick=togglePause;
+$('fsb').onclick=()=>setImm(!imm);
+$('sound').onclick=()=>{vid.muted=false;vid.play().catch(()=>{});$('sound').style.display='none'};
+let sx=0;show.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+show.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60){d<0?next():prev()}},{passive:true});
+document.addEventListener('keydown',e=>{if(!show.classList.contains('open'))return;
+  if(e.key=='ArrowRight')next();else if(e.key=='ArrowLeft')prev();else if(e.key==' '){e.preventDefault();togglePause()}});
+
+// ---- integração com o Android ----
+window.onBack=()=>{
+  if(show.classList.contains('open')){stop();return true}
+  if(!gal.hidden){closeGal();return true}
+  return false;
+};
+window.onAppPause=()=>{if(show.classList.contains('open')&&!paused)togglePause()};
+window.onAppResume=()=>{
+  if(!A)return;const p=A.perm();
+  if(p!=perm){if(!gal.hidden)fillGal();else{loadMedia();render()}}
+  if(show.classList.contains('open'))setImm(imm);
+};
+
+loadMedia();render();
+}
+</script>
+</body>
+</html>
