@@ -68,7 +68,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;color:#fffff
 .m{position:relative;height:9.4rem}
 .m .lbl{position:absolute;left:0;top:0;font-size:1.6rem;letter-spacing:.24rem;color:#9fdcec;font-weight:bold}
 .m .val{position:absolute;right:0;top:-.7rem;font-size:3.6rem;font-weight:bold}
-.m .sub{position:absolute;left:0;top:2.3rem;right:7.4rem;font-size:1.25rem;color:#c3d3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .sub{position:absolute;left:0;top:2.3rem;right:9.6rem;font-size:1.25rem;color:#c3d3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m canvas{position:absolute;left:0;top:4.4rem;width:100%;height:4.3rem;border-radius:.5rem;border:1px solid rgba(79,216,240,.18)}
 .bar{position:relative;height:1.2rem;border-radius:.6rem;background:#16222f;border:1px solid #23435a;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:.6rem;background:#4fd8f0}
@@ -553,7 +553,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;color:#fffff
       drawSpark($('gpuc'), gpuHist, '#3cff8a');
     }
     if (s.ram) { setText($('ramv'), Math.round(s.ram.p) + '% · ' + fmtBytes(s.ram.used) + ' / ' + fmtBytes(s.ram.total)); setW($('ramb'), s.ram.p); $('ramb').style.background = pctColor(s.ram.p) || '#4fd8f0'; }
-    if (s.disk) { setText($('dskv'), Math.round(s.disk.p) + '% · ' + fmtBytes(s.disk.free) + ' livres'); setW($('dskb'), s.disk.p); }
+    if (s.disk) { setText($('dskv'), Math.round(s.disk.p) + '% · ' + fmtBytes(s.disk.free) + ' livres'); setW($('dskb'), s.disk.p); $('dskb').style.background = pctColor(s.disk.p) || '#b18cff'; }
     if (s.net) { setText($('netd'), '↓ ' + fmtRate(s.net.down)); setText($('netu'), '↑ ' + fmtRate(s.net.up)); }
     if (s.up != null) setText($('upt'), fmtUp(s.up));
     if (s.toggles) for (var k in s.toggles) if (s.toggles.hasOwnProperty(k)) setKeyOn(k, s.toggles[k]);
@@ -677,6 +677,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;color:#fffff
   function fmtMB(b) {
     var mb = b / 1048576;
     if (mb < 10) return mb.toFixed(1).replace('.', ',') + ' MB';
+    if (mb >= 10000) return (mb / 1024).toFixed(1).replace('.', ',') + ' GB'; /* em MB nao caberia na coluna */
     return String(Math.round(mb)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' MB';
   }
   function cell(td, txt, bg) { setText(td, txt); if (td._bg !== bg) { td._bg = bg; td.style.background = bg; } }
